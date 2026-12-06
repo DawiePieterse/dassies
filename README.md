@@ -22,7 +22,10 @@ Grey granite can't be dug or bashed.
 - **Moeilik** – fewer skills, higher targets and a time limit.
 
 ## Levels
-15 levels in four worlds: Weskus (1–4), Cederberg (5–8), Karoo (9–12) and Kaap (13–15).
+18 levels in five worlds: Weskus (1–4), Cederberg (5–8), Karoo (9–12), Kaap (13–15) and Kersfees (16–18, snowy night levels).
+
+## Christmas mode
+On by itself from 1 December to 6 January (switch it on or off on the start screen): Santa hats, fairy lights on the entrance and den, Christmas trees and gifts among the plants, snowfall and sleigh-bell sounds.
 
 ## Tech
 Single-file HTML5 canvas game (320×200 internal, pixel-scaled), fixed 18 Hz simulation, Pointer Events (finger and Apple Pencil, including Pencil hover), Web Audio. Stars are kept in `localStorage`. `sw.js` caches the game for offline play — bump `VERSION` in `sw.js` when `index.html` changes.
