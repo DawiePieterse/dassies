@@ -1,6 +1,6 @@
 // Dassies! service worker: works offline after the first visit.
 // Bump VERSION whenever index.html changes so the iPad picks up the new game.
-const VERSION = 'dassies-v3.5-3d';
+const VERSION = 'dassies-v3.6';
 const SHELL = ['./', './index.html', './dassie.webp', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
