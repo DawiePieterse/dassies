@@ -421,15 +421,17 @@ const SPR={};
 function mkSprites(){for(const k in SRC){const rows=SRC[k],o={h:rows.length/2,'':[paintRows(rows,PAL,false),paintRows(rows,PAL,true)]};
  for(const sk in SKC){const pal=skillPal(SKC[sk]);o[sk]=[paintRows(rows,pal,false),paintRows(rows,pal,true)];}SPR[k]=o;}}
 function spr(k,x,y,dir,ox=0,col=''){const s=SPR[k];ctx.drawImage(s[col][dir>0?0:1],x-4+ox*dir,y-s.h,9,s.h);}
-// 3D dassie (tools/): 8 walking and 6 falling frames in one strip, facing right. Until it has loaded, or if it is missing, the pixel art is used.
-const D3={w:120,h:104,ox:56,oy:88,k:8,ok:false,'':null},D3I=new Image();
+// 3D dassie (tools/): one strip of 40 frames, facing right, in the order given in ANIM3. Until it has loaded, or if it is missing, the pixel art is used.
+const D3={w:120,h:112,ox:56,oy:96,k:8,ok:false,'':null},D3I=new Image();
 D3I.onload=()=>{const tint=c=>[1,-1].map(f=>{const o=mk(D3I.width,D3.h),g=o.getContext('2d');
   for(let i=0;i*D3.w<D3I.width;i++){g.save();g.translate((i+(f<0?1:0))*D3.w,0);g.scale(f,1);g.drawImage(D3I,i*D3.w,0,D3.w,D3.h,0,0,D3.w,D3.h);g.restore();}
-  if(c){g.globalCompositeOperation='color';g.fillStyle=c;g.fillRect(0,0,o.width,o.height);g.globalCompositeOperation='overlay';g.globalAlpha=.15;g.fillRect(0,0,o.width,o.height);g.globalAlpha=1;
+  if(c){g.globalCompositeOperation='color';g.fillStyle=c;g.fillRect(0,0,o.width,o.height);g.globalCompositeOperation='overlay';g.globalAlpha=.15;g.fillRect(0,0,o.width,o.height);if(c===SKC.stamper){g.fillStyle='#fff';g.globalAlpha=.42;g.fillRect(0,0,o.width,o.height);}g.globalAlpha=1;
    g.globalCompositeOperation='destination-in';g.drawImage(D3[''][f<0?1:0],0,0);}
   return o;});
  D3['']=tint('');for(const k in SKC)D3[k]=tint(SKC[k]);D3.ok=true;};
 D3I.src='dassie.webp';
+// first frame, number of frames, game ticks per frame
+const ANIM3={walk:[0,8,1],fall:[8,6,2],dig:[14,6,1],bash:[20,6,1],build:[26,4,2],climb:[30,6,2],block:[36,4,5]};
 function spr3(i,x,y,dir,col){const s=D3[col][dir>0?0:1],ox=dir>0?D3.ox:D3.w-D3.ox;ctx.drawImage(s,i*D3.w,0,D3.w,D3.h,x+.5-ox/D3.k,y+.3-D3.oy/D3.k,D3.w/D3.k,D3.h/D3.k);}
 const STC={dig:'grawer',build:'bouer',block:'keerder',climb:'klimmer',bash:'stamper'};
 
@@ -556,7 +558,8 @@ function drawHatch(){const{x,y}=lvl.hatch;
  ctx.fillStyle='#5e8f38';ctx.fillRect(x-16,y-15,6,2);ctx.fillRect(x+5,y-16,9,2);ctx.fillStyle='#3f6b26';ctx.fillRect(x-14,y-17,2,2);ctx.fillRect(x+9,y-18,2,2);
  ctx.fillStyle='#4f7a2e';for(let k=0;k<5;k++)ctx.fillRect(x-12+k*5.5,y+5+((k*7)%4),.5,3+((k*5)%4));}
 // ---------- Christmas ----------
-const HAT3=[4.1,-7.1];
+// hat on the 3D dassie: x, y and turn for each action
+const HAT3={walk:[4.0,-6.9,-0.00],fall:[3.7,-7.5,-0.10],dig:[4.8,-5.7,0.30],bash:[3.0,-7.8,-0.05],build:[3.4,-7.5,0.08],climb:[-1.8,-9.3,-0.47],block:[0.6,-8.8,0.00]};
 const HAT={w0:[2.25,-5.5],f:[2.25,-5.5],b0:[2.25,-5.5],g0:[3.5,-4],k:[.25,-5.5],c0:[-1,-5.5]};
 function santaHat(hx,hy,dir){
  ctx.fillStyle='#c81e28';ctx.beginPath();ctx.moveTo(hx-1.8,hy);ctx.lineTo(hx+1.8,hy);ctx.quadraticCurveTo(hx+.5*dir,hy-2.6,hx-dir*2.6,hy-3);ctx.closePath();ctx.fill();
@@ -617,21 +620,22 @@ function render(now){
   if(GROUNDED.has(d.st)&&solid(d.x,d.y)){ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(d.x+.5,d.y,4,1,0,0,7);ctx.fill();}
   if(d.st==='home')ctx.globalAlpha=d.t/14;
   if(d.st==='hurt')ctx.globalAlpha=Math.min(1,d.t/15);
-  const fr=(d.a>>1)&1,d3=D3.ok&&!['dig','block','bash','build','climb'].includes(d.st),up=d3?1.6:0,pointed=d===hov&&pickable(d);
+  const fr=(d.a>>1)&1,d3=D3.ok,up=d3?1.6:0,pointed=d===hov&&pickable(d);
   let hi=STC[d.st]||(d.st==='fall'&&d.float&&d.fall>12?'valskerm':'');
   if(d.flash>0)hi=d.flashC||hi;else if(pointed&&sel)hi=sel;
   if(pointed||d.flash>0){const c=hex(SKC[hi]||'#ffdc5a');ctx.fillStyle=`rgba(${c},.35)`;ctx.beginPath();ctx.ellipse(d.x+.5,d.y-3.5,6.5,5.5,0,0,7);ctx.fill();}
-  switch(d.st){
-   case 'fall':if(d3)spr3(8+(d.a>>1)%6,d.x,d.y,d.dir,hi);else spr('f',d.x,d.y,d.dir,0,hi);if(d.float&&d.fall>12)drawUmbrella(d.x,d.y-(d3?3.4:3));break;
+  if(d3){const A=ANIM3[d.st]||ANIM3.walk;spr3(A[0]+(d.st in ANIM3?Math.floor(d.a/A[2])%A[1]:1),d.x,d.y,d.st==='block'?1:d.dir,hi);}
+  switch(d3&&d.st!=='fall'&&d.st!=='build'?'':d.st){
+   case 'fall':if(!d3)spr('f',d.x,d.y,d.dir,0,hi);if(d.float&&d.fall>12)drawUmbrella(d.x,d.y-(d3?3.4:3));break;
    case 'dig':spr(fr?'g1':'g0',d.x,d.y,d.dir,0,hi);break;
    case 'block':spr('k',d.x,d.y,1,0,hi);break;
    case 'bash':spr(fr?'b1':'b0',d.x,d.y,d.dir,0,hi);break;
-   case 'build':spr('b0',d.x,d.y,d.dir,0,hi);ctx.fillStyle='#e0b070';ctx.fillRect(d.x+d.dir*5-(d.dir<0?2:0),d.y-3,3,1);ctx.fillStyle='#8a5a30';ctx.fillRect(d.x+d.dir*5-(d.dir<0?2:0),d.y-2.5,3,.5);break;
+   case 'build':if(!d3)spr('b0',d.x,d.y,d.dir,0,hi);ctx.fillStyle='#e0b070';ctx.fillRect(d.x+d.dir*5-(d.dir<0?2:0),d.y-3,3,1);ctx.fillStyle='#8a5a30';ctx.fillRect(d.x+d.dir*5-(d.dir<0?2:0),d.y-2.5,3,.5);break;
    case 'climb':spr(fr?'c1':'c0',d.x,d.y,d.dir,-2.5,hi);break;
-   default:if(d3)spr3(d.st==='walk'?d.a%8:1,d.x,d.y,d.dir,hi);else spr(fr&&d.st==='walk'?'w1':'w0',d.x,d.y,d.dir,0,hi);
+   default:if(!d3)spr(fr&&d.st==='walk'?'w1':'w0',d.x,d.y,d.dir,0,hi);
   }
-  if(xmasOn()){const k=d.st==='fall'?'f':d.st==='dig'?'g0':d.st==='block'?'k':d.st==='bash'?'b0':d.st==='climb'?'c0':'w0',a=d3?HAT3:HAT[k],dir=d.st==='block'?1:d.dir;
-   santaHat(d.x+(dir>0?a[0]:-a[0]+.5),d.y+a[1],dir);}
+  if(xmasOn()){const k=d.st==='fall'?'f':d.st==='dig'?'g0':d.st==='block'?'k':d.st==='bash'?'b0':d.st==='climb'?'c0':'w0',a=d3?HAT3[d.st]||HAT3.walk:HAT[k],dir=d.st==='block'?1:d.dir;
+   ctx.save();ctx.translate(d.x+(dir>0?a[0]:-a[0]+(d3?1:.5)),d.y+a[1]);if(d3&&a[2])ctx.rotate(a[2]*dir);santaHat(0,0,dir);ctx.restore();}
   if(d.st==='dizzy'||d.st==='hurt'){ctx.fillStyle='#ffe14a';for(let k=0;k<3;k++){const a=d.t/3+k*2.1,sx=d.x+5*Math.cos(a),sy=d.y-9-up+1.5*Math.sin(a);ctx.fillRect(sx,sy-.5,.5,1.5);ctx.fillRect(sx-.5,sy,1.5,.5);}}
   if(d.climb&&d.st!=='climb'){ctx.fillStyle=SKC.klimmer;ctx.beginPath();ctx.arc(d.x-.5,d.y-8.5-up,.7,0,7);ctx.fill();}
   if(d.float&&d.st!=='fall'){ctx.fillStyle=SKC.valskerm;ctx.beginPath();ctx.arc(d.x+1.5,d.y-8.5-up,.7,0,7);ctx.fill();}

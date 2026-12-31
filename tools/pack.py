@@ -1,7 +1,7 @@
 """Outline the rendered frames, put them side by side and write ../dassie.webp. Usage: ./dassie ; python3 pack.py"""
 import os, numpy as np
 from PIL import Image, ImageFilter
-W, H = 120, 104
+W, H = 120, 112
 raw = np.fromfile('dassie.raw', np.uint8).reshape(-1, H, W, 4)
 sheet = Image.new('RGBA', (W * len(raw), H))
 for i, a in enumerate(raw):

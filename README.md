@@ -31,7 +31,7 @@ On by itself from 1 December to 6 January (switch it on or off on the start scre
 Single-file HTML5 canvas game (320×200 internal, pixel-scaled), fixed 18 Hz simulation, Pointer Events (finger and Apple Pencil, including Pencil hover), Web Audio. Stars are kept in `localStorage`. `sw.js` caches the game for offline play — bump `VERSION` in `sw.js` when `index.html` changes.
 
 ### 3D dassie
-`dassie.webp` holds the walking and falling dassie, rendered from the 3D model in `tools/dassie.cpp`. The other actions still use the pixel art. To rebuild it (needs numpy and pillow):
+`dassie.webp` holds every pose of the dassie, rendered from the 3D model in `tools/dassie.cpp`. If it cannot load, the game uses the old pixel art. To rebuild it (needs numpy and pillow):
 
 ```
 g++ -O3 -march=native -ffast-math -fopenmp tools/dassie.cpp -o /tmp/dassie
